@@ -1,0 +1,115 @@
+a)from math import isqrt
+
+def divisores(n: int) -> list[int]:
+    if n <= 0:
+        raise ValueError("n deve ser inteiro positivo")
+    s = set()
+    for d in range(1, isqrt(n) + 1):
+        if n % d == 0:
+            s.add(d)
+            q = n // d
+            if q != d:
+                s.add(q)
+    return sorted(s)
+
+# testes estruturais
+def _test_divisores():
+    try:
+        divisores(0)
+        assert False, "Esperava erro para n<=0"
+    except ValueError:
+        pass
+    assert divisores(13) == [1, 13]
+    assert divisores(36) == [1,2,3,4,6,9,12,18,36]
+    assert divisores(28) == [1,2,4,7,14,28]
+# _test_divisores()
+
+b) 
+def mdc(a: int, b: int) -> int:
+    if a == 0 and b == 0:
+        raise ValueError("MDC indefinido para (0,0)")
+    a, b = abs(a), abs(b)
+    while b != 0:
+        a, b = b, a % b
+    return a
+
+# testes estruturais
+def _test_mdc():
+    try:
+        mdc(0, 0)
+        assert False, "Esperava erro para (0,0)"
+    except ValueError:
+        pass
+    assert mdc(48, 0) == 48
+    assert mdc(0, 7) == 7
+    assert mdc(48, 18) == 6
+    assert mdc(35, 64) == 1
+    assert mdc(-252, 105) == 21
+# _test_mdc()
+
+c) 
+from typing import Literal, Tuple
+
+Status = Literal["APROVADO", "FINAL", "REPROVADO"]
+
+def classificar_notas(n1: float, n2: float, n3: float, n4: float) -> Tuple[float, Status]:
+    notas = [n1, n2, n3, n4]
+    if any((x < 0 or x > 10) for x in notas):
+        raise ValueError("Cada nota deve estar em 0..10")
+    media = sum(notas) / 4.0
+    if media >= 7:
+        status: Status = "APROVADO"
+    elif media >= 5:
+        status = "FINAL"
+    else:
+        status = "REPROVADO"
+    return media, status
+
+# testes estruturais
+def _test_classificar_notas():
+    try:
+        classificar_notas(-1, 8, 9, 10)
+        assert False, "Esperava erro de validação"
+    except ValueError:
+        pass
+    media, st = classificar_notas(10, 10, 10, 10)
+    assert media == 10 and st == "APROVADO"
+    media, st = classificar_notas(5, 5, 5, 5)
+    assert media == 5 and st == "FINAL"
+    media, st = classificar_notas(3, 4, 5, 6)
+    assert abs(media - 4.5) < 1e-9 and st == "REPROVADO"
+# _test_classificar_notas()
+
+d) 
+def mdc_int(a: int, b: int) -> int:
+    # reuso do Euclides
+    return mdc(a, b)
+
+def combinacao(n: int, k: int) -> int:
+    if n < 0 or k < 0 or k > n:
+        raise ValueError("Requer n>=0 e 0<=k<=n")
+    if k == 0 or k == n:
+        return 1
+    k = min(k, n - k)
+    num, den = 1, 1
+    for i in range(1, k + 1):
+        num *= (n - k + i)
+        den *= i
+        g = mdc_int(num, den)
+        num //= g
+        den //= g
+    return num  # inteiro exato
+
+# testes estruturais
+def _test_combinacao():
+    try:
+        combinacao(5, 7)
+        assert False, "Esperava erro para k>n"
+    except ValueError:
+        pass
+    assert combinacao(6, 0) == 1
+    assert combinacao(6, 6) == 1
+    assert combinacao(10, 1) == 10
+    assert combinacao(5, 2) == 10
+    assert combinacao(30, 15) == 155117520
+# _test_combinacao()
